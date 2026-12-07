@@ -12,11 +12,13 @@ Rails API backend for [Inkline](../inkline). Lives in its own repository.
 
 ## Setup
 
+Requires PostgreSQL running locally (default DB: `inkline_api_development`).
+
 ```bash
 cd inkline_api
 bundle install
 cp .env.example .env
-# set GOOGLE_CLIENT_ID and JWT_SECRET
+# set GOOGLE_CLIENT_ID, JWT_SECRET, and DB_* if needed
 bin/rails db:prepare
 PORT=3001 bin/rails server
 ```
