@@ -1,7 +1,7 @@
 module Api
   module V1
     class AuthController < ApplicationController
-      skip_before_action :authenticate_user!, only: %i[signup signin]
+      skip_before_action :authenticate_user!, only: %i[signup signin forgot_password reset_password]
 
       def signup
         user = User.new(signup_params)
@@ -20,6 +20,53 @@ module Api
           render json: auth_payload(user)
         else
           render json: { error: "Invalid email or password" }, status: :unauthorized
+        end
+      end
+
+      def forgot_password
+        email = params.require(:email).to_s.strip.downcase
+        user = User.find_by(email: email)
+        reset_url = nil
+
+        if user
+          raw_token = user.generate_password_reset_token!
+          reset_url = password_reset_url(raw_token)
+          begin
+            PasswordResetDelivery.deliver!(user: user, reset_url: reset_url)
+          rescue StandardError => error
+            Rails.logger.error("[password_reset] delivery failed for user=#{user.id}: #{error.message}")
+          end
+        end
+
+        payload = {
+          message: "If an account exists for that email, a reset link is on its way."
+        }
+        if reset_url && ActiveModel::Type::Boolean.new.cast(ENV["EXPOSE_RESET_URL"])
+          payload[:resetUrl] = reset_url
+        end
+
+        render json: payload
+      end
+
+      def reset_password
+        token = params.require(:token).to_s
+        password = params.require(:password).to_s
+        user = User.find_by_valid_password_reset_token(token)
+
+        unless user
+          return render json: { error: "Reset link is invalid or expired" }, status: :unprocessable_entity
+        end
+
+        if password.length < 8
+          return render json: { error: "Password must be at least 8 characters" }, status: :unprocessable_entity
+        end
+
+        if user.update(password: password)
+          user.clear_password_reset!
+          ensure_defaults!(user)
+          render json: auth_payload(user)
+        else
+          render json: { error: user.errors.full_messages.to_sentence }, status: :unprocessable_entity
         end
       end
 
@@ -43,6 +90,11 @@ module Api
           token: JwtService.encode(user),
           user: user.as_api_json
         }
+      end
+
+      def password_reset_url(raw_token)
+        base = ENV.fetch("FRONTEND_URL", "http://localhost:5180").to_s.sub(%r{/$}, "")
+        "#{base}/?reset_token=#{CGI.escape(raw_token)}"
       end
     end
   end

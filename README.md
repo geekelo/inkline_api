@@ -43,3 +43,13 @@ PORT=3001 bin/rails server
 Both return `{ "token": "...", "user": { ... } }`.
 
 Send `Authorization: Bearer <token>` on later requests.
+
+## Password reset
+
+- `POST /api/v1/auth/forgot_password` `{ "email": "..." }`
+- `POST /api/v1/auth/reset_password` `{ "token": "...", "password": "..." }`
+
+Set `FRONTEND_URL` to the SPA origin used in reset emails.
+Optional delivery: `RESEND_API_KEY` + `MAIL_FROM`, or SMTP_* vars.
+For local testing without email, set `EXPOSE_RESET_URL=true` to return `resetUrl` in the forgot response.
+

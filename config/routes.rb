@@ -5,6 +5,8 @@ Rails.application.routes.draw do
     namespace :v1 do
       post "auth/signup", to: "auth#signup"
       post "auth/signin", to: "auth#signin"
+      post "auth/forgot_password", to: "auth#forgot_password"
+      post "auth/reset_password", to: "auth#reset_password"
       get "auth/me", to: "auth#me"
       get "bootstrap", to: "bootstrap#show"
       get "pages", to: "pages#index"
