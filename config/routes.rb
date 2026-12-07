@@ -3,13 +3,16 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      post "auth/google", to: "auth#google"
+      post "auth/signup", to: "auth#signup"
+      post "auth/signin", to: "auth#signin"
       get "auth/me", to: "auth#me"
       get "bootstrap", to: "bootstrap#show"
       get "pages", to: "pages#index"
       put "pages", to: "pages#sync"
       get "habits", to: "habits#show"
       put "habits", to: "habits#update"
+      get "library", to: "library#show"
+      put "library", to: "library#update"
     end
   end
 end

@@ -40,7 +40,8 @@ end
 
 
 gem "rack-cors", "~> 3.0"
-gem "googleauth", "~> 1.17"
 gem "jwt", "~> 3.4"
 
 gem "dotenv-rails", "~> 3.2", :groups => [:development, :test]
+
+gem "bcrypt", "~> 3.1.7"
