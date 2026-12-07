@@ -1,0 +1,16 @@
+module Api
+  module V1
+    class BootstrapController < ApplicationController
+      def show
+        pages = current_user.pages.order(client_updated_at: :desc, updated_at: :desc)
+        habits = current_user.habit_state || current_user.create_habit_state!(payload: HabitState::DEFAULT_PAYLOAD)
+
+        render json: {
+          user: current_user.as_api_json,
+          pages: pages.map(&:as_api_json),
+          habits: habits.as_api_json
+        }
+      end
+    end
+  end
+end
