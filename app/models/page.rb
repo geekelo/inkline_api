@@ -33,6 +33,26 @@ class Page < ApplicationRecord
     page
   end
 
+  def self.upsert_pad_from_client!(user, page_client_id, pad_payload)
+    page = user.pages.find_by!(client_id: page_client_id)
+    pad = stringify_keys(pad_payload)
+    pad_id = pad["id"].presence
+    raise ArgumentError, "pad id is required" if pad_id.blank?
+
+    pads = Array(page.pads).map { |item| stringify_keys(item) }
+    index = pads.find_index { |item| item["id"].to_s == pad_id.to_s }
+    if index
+      pads[index] = pads[index].merge(pad)
+    else
+      pads << pad
+    end
+
+    page.pads = pads
+    page.client_updated_at = Time.current
+    page.save!
+    page
+  end
+
   def self.extract_meta(payload)
     meta = {}
     meta["libraryPage"] = true if truthy?(payload["libraryPage"] || payload[:libraryPage])
@@ -50,6 +70,12 @@ class Page < ApplicationRecord
     Time.iso8601(value.to_s)
   rescue ArgumentError
     nil
+  end
+
+  def self.stringify_keys(value)
+    return {} unless value.is_a?(Hash)
+
+    value.respond_to?(:deep_stringify_keys) ? value.deep_stringify_keys : value.transform_keys(&:to_s)
   end
 
   private
