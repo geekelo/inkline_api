@@ -83,6 +83,8 @@ module Api
       def ensure_defaults!(user)
         user.create_habit_state!(payload: HabitState::DEFAULT_PAYLOAD) unless user.habit_state
         user.create_library_state!(payload: LibraryState::DEFAULT_PAYLOAD) unless user.library_state
+        user.create_expense_state!(payload: ExpenseState::DEFAULT_PAYLOAD) unless user.expense_state
+        user.create_prayer_state!(payload: PrayerState::DEFAULT_PAYLOAD) unless user.prayer_state
       end
 
       def auth_payload(user)

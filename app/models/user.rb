@@ -6,6 +6,8 @@ class User < ApplicationRecord
   has_many :pages, dependent: :destroy
   has_one :habit_state, dependent: :destroy
   has_one :library_state, dependent: :destroy
+  has_one :expense_state, dependent: :destroy
+  has_one :prayer_state, dependent: :destroy
 
   validates :name, presence: true
   validates :email, presence: true, uniqueness: { case_sensitive: false },

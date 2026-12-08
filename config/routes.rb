@@ -15,6 +15,10 @@ Rails.application.routes.draw do
       put "habits", to: "habits#update"
       get "library", to: "library#show"
       put "library", to: "library#update"
+      get "expenses", to: "expenses#show"
+      put "expenses", to: "expenses#update"
+      get "prayers", to: "prayers#show"
+      put "prayers", to: "prayers#update"
     end
   end
 end
