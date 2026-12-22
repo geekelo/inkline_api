@@ -6,9 +6,11 @@ class Page < ApplicationRecord
   validates :title, presence: true
 
   scope :accessible_by, lambda { |user|
-    left_outer_joins(:page_shares)
-      .where("pages.user_id = :uid OR page_shares.email = :email", uid: user.id, email: user.email.to_s.strip.downcase)
-      .distinct
+    where(
+      "pages.user_id = :uid OR EXISTS (SELECT 1 FROM page_shares WHERE page_shares.page_id = pages.id AND page_shares.email = :email)",
+      uid: user.id,
+      email: user.email.to_s.strip.downcase
+    )
   }
 
   def as_api_json(for_user: nil)
