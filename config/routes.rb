@@ -13,6 +13,8 @@ Rails.application.routes.draw do
       put "pages", to: "pages#sync"
       get "pages/:id", to: "pages#show"
       put "pages/:id", to: "pages#upsert"
+      post "pages/:id/shares", to: "pages#add_share"
+      delete "pages/:id/shares", to: "pages#remove_share"
       get "pages/:page_id/pads/:pad_id", to: "pages#show_pad"
       put "pages/:page_id/pads/:pad_id", to: "pages#upsert_pad"
       get "habits", to: "habits#show"

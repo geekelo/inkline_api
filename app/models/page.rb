@@ -1,10 +1,17 @@
 class Page < ApplicationRecord
   belongs_to :user
+  has_many :page_shares, dependent: :destroy
 
   validates :client_id, presence: true, uniqueness: { scope: :user_id }
   validates :title, presence: true
 
-  def as_api_json
+  scope :accessible_by, lambda { |user|
+    left_outer_joins(:page_shares)
+      .where("pages.user_id = :uid OR page_shares.email = :email", uid: user.id, email: user.email.to_s.strip.downcase)
+      .distinct
+  }
+
+  def as_api_json(for_user: nil)
     flags = meta.is_a?(Hash) ? meta : {}
     json = {
       id: client_id,
@@ -12,6 +19,9 @@ class Page < ApplicationRecord
       todoDescription: todo_description,
       pads: pads || [],
       todos: todos || [],
+      sharedEmails: page_shares.map(&:email).sort,
+      ownerEmail: user&.email,
+      sharedWithMe: for_user ? (user_id != for_user.id) : false,
       createdAt: (client_created_at || created_at)&.iso8601(3),
       updatedAt: (client_updated_at || updated_at)&.iso8601(3)
     }
@@ -21,7 +31,8 @@ class Page < ApplicationRecord
   end
 
   def self.upsert_from_client!(user, payload)
-    page = user.pages.find_or_initialize_by(client_id: payload["id"].presence || payload[:id])
+    client_id = payload["id"].presence || payload[:id]
+    page = accessible_by(user).find_by(client_id: client_id) || user.pages.build(client_id: client_id)
     page.title = payload["title"].presence || payload[:title].presence || "Untitled"
     page.todo_description = payload["todoDescription"] || payload["todo_description"] || payload[:todoDescription] || ""
     page.pads = payload["pads"] || payload[:pads] || []
@@ -34,7 +45,7 @@ class Page < ApplicationRecord
   end
 
   def self.upsert_pad_from_client!(user, page_client_id, pad_payload)
-    page = user.pages.find_by!(client_id: page_client_id)
+    page = accessible_by(user).find_by!(client_id: page_client_id)
     pad = stringify_keys(pad_payload)
     pad_id = pad["id"].presence
     raise ArgumentError, "pad id is required" if pad_id.blank?
